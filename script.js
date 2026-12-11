@@ -6,7 +6,7 @@
     document.documentElement.classList.add('js');
     var ro = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px' });
+    }, { rootMargin: '0px 0px 15% 0px' });
     reveals.forEach(function (el) { ro.observe(el); });
   }
   var viewer = document.getElementById('viewer');
@@ -31,7 +31,11 @@
       if (!en.isIntersecting) return;
       var i = targets.indexOf(en.target);
       links.forEach(function (a, j) { a.classList.toggle('active', i === j); });
-      if (links[i]) links[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      // keep the active tab visible on phones by scrolling only the nav bar, never the page
+      if (links[i]) {
+        var nav = links[i].parentNode, l = links[i].offsetLeft, r = l + links[i].offsetWidth;
+        if (l < nav.scrollLeft || r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = l - 16;
+      }
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
   targets.forEach(function (t) { if (t) io.observe(t); });
